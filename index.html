@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>План действий по партнёрам - 26.03.2026</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f2f5; color: #1a1a2e; line-height: 1.5; }
+
+.header {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  color: white; padding: 28px 24px 20px; position: relative;
+}
+.header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.header .date { font-size: 14px; opacity: 0.7; }
+
+.stats-row {
+  display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap;
+}
+.stat-card {
+  background: rgba(255,255,255,0.12); border-radius: 10px; padding: 12px 16px;
+  min-width: 120px; flex: 1; backdrop-filter: blur(4px);
+}
+.stat-card .num { font-size: 28px; font-weight: 700; }
+.stat-card .label { font-size: 12px; opacity: 0.7; margin-top: 2px; }
+
+.filters {
+  display: flex; gap: 8px; padding: 16px 24px; flex-wrap: wrap; background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+}
+.filter-btn {
+  padding: 6px 16px; border-radius: 20px; border: 1px solid #d1d5db;
+  background: #fff; cursor: pointer; font-size: 13px; transition: all 0.2s;
+  font-family: inherit;
+}
+.filter-btn:hover { border-color: #6366f1; color: #6366f1; }
+.filter-btn.active { background: #6366f1; color: #fff; border-color: #6366f1; }
+
+.container { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
+
+.section-title {
+  font-size: 17px; font-weight: 700; margin: 24px 0 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-title:first-child { margin-top: 0; }
+.section-icon { font-size: 20px; }
+
+/* Person group */
+.person-group { margin-bottom: 20px; }
+.person-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+  padding: 8px 0;
+}
+.avatar {
+  width: 36px; height: 36px; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center; font-weight: 700;
+  font-size: 15px; color: #fff; flex-shrink: 0;
+}
+.person-name { font-weight: 600; font-size: 15px; }
+.person-count {
+  background: #e5e7eb; border-radius: 10px; padding: 1px 8px;
+  font-size: 12px; color: #6b7280;
+}
+
+/* Task card */
+.task-card {
+  background: #fff; border-radius: 12px; padding: 14px 16px;
+  margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  border-left: 4px solid #d1d5db; transition: all 0.2s;
+}
+.task-card.priority-high { border-left-color: #ef4444; }
+.task-card.priority-medium { border-left-color: #f59e0b; }
+.task-card.priority-low { border-left-color: #22c55e; }
+.task-card.done { opacity: 0.5; }
+.task-card.done .task-title { text-decoration: line-through; }
+
+.task-top {
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.task-checkbox {
+  width: 20px; height: 20px; border-radius: 6px; border: 2px solid #d1d5db;
+  cursor: pointer; flex-shrink: 0; margin-top: 1px; appearance: none;
+  -webkit-appearance: none; position: relative; transition: all 0.2s;
+}
+.task-checkbox:checked {
+  background: #6366f1; border-color: #6366f1;
+}
+.task-checkbox:checked::after {
+  content: '✓'; color: #fff; position: absolute; top: -1px; left: 3px;
+  font-size: 13px; font-weight: 700;
+}
+.task-content { flex: 1; min-width: 0; }
+.task-title { font-weight: 600; font-size: 14px; }
+.task-partner {
+  display: inline-block; font-size: 12px; padding: 1px 8px;
+  border-radius: 4px; background: #f3f4f6; color: #4b5563; margin-left: 6px;
+}
+.task-desc { font-size: 13px; color: #6b7280; margin-top: 4px; }
+.task-meta {
+  display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center;
+}
+
+.badge {
+  display: inline-flex; align-items: center; padding: 2px 10px;
+  border-radius: 12px; font-size: 11px; font-weight: 600; gap: 4px;
+}
+.badge-high { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.badge-medium { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+.badge-low { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+.badge-date { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; }
+.badge-overdue { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; animation: pulse 2s infinite; }
+.badge-type { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+.badge-contract { background: #fce7f3; color: #9d174d; border: 1px solid #f9a8d4; }
+
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+/* Message template */
+.msg-toggle {
+  margin-top: 8px; font-size: 12px; color: #6366f1; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px; user-select: none;
+}
+.msg-toggle:hover { text-decoration: underline; }
+.msg-box {
+  display: none; margin-top: 8px; background: #f8fafc; border: 1px solid #e2e8f0;
+  border-radius: 8px; padding: 12px; font-size: 13px; position: relative;
+}
+.msg-box.open { display: block; }
+.msg-text { white-space: pre-wrap; color: #334155; }
+.copy-btn {
+  position: absolute; top: 8px; right: 8px; padding: 4px 10px;
+  border-radius: 6px; border: 1px solid #d1d5db; background: #fff;
+  cursor: pointer; font-size: 11px; font-family: inherit; transition: all 0.2s;
+}
+.copy-btn:hover { background: #6366f1; color: #fff; border-color: #6366f1; }
+.copy-btn.copied { background: #22c55e; color: #fff; border-color: #22c55e; }
+
+/* Context */
+.context {
+  margin-top: 6px; font-size: 12px; color: #9ca3af; font-style: italic;
+  padding-left: 30px;
+}
+
+/* Collapsed section */
+.collapsed-section { margin-top: 24px; }
+.collapsed-header {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  padding: 12px 16px; background: #fff; border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06); user-select: none;
+}
+.collapsed-header .arrow { transition: transform 0.2s; }
+.collapsed-header.open .arrow { transform: rotate(90deg); }
+.collapsed-body { display: none; margin-top: 8px; }
+.collapsed-body.open { display: block; }
+
+.tracker-link {
+  font-size: 11px; color: #6366f1; text-decoration: none;
+}
+.tracker-link:hover { text-decoration: underline; }
+
+/* Footer */
+.footer {
+  text-align: center; padding: 24px; margin-top: 20px;
+}
+.reset-btn {
+  padding: 8px 24px; border-radius: 8px; border: 1px solid #ef4444;
+  background: #fff; color: #ef4444; cursor: pointer; font-size: 13px;
+  font-family: inherit; transition: all 0.2s;
+}
+.reset-btn:hover { background: #ef4444; color: #fff; }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .header { padding: 20px 16px 16px; }
+  .header h1 { font-size: 18px; }
+  .stat-card { min-width: 90px; padding: 10px 12px; }
+  .stat-card .num { font-size: 22px; }
+  .container { padding: 12px 10px; }
+  .task-card { padding: 12px; }
+}
+
+/* Progress bar */
+.progress-wrap { margin-top: 16px; }
+.progress-bar-bg {
+  height: 8px; background: rgba(255,255,255,0.15); border-radius: 4px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; background: linear-gradient(90deg, #22c55e, #86efac);
+  border-radius: 4px; transition: width 0.5s;
+}
+.progress-label { font-size: 12px; opacity: 0.7; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>План действий по партнёрам</h1>
+  <div class="date">26 марта 2026, четверг</div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="num">1</div>
+      <div class="label">Запущено</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">11</div>
+      <div class="label">В работе</div>
+    </div>
+    <div class="stat-card">
+      <div class="num" style="color:#fca5a5">6</div>
+      <div class="label">Горящих (&lt;7 дн)</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">19</div>
+      <div class="label">Задач на день</div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" style="width: 8%"></div>
+    </div>
+    <div class="progress-label">1 из 12 партнёров запущены</div>
+  </div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="filterTasks('all')">Все</button>
+  <button class="filter-btn" onclick="filterTasks('hot')">Горящие (&lt; 7 дн)</button>
+  <button class="filter-btn" onclick="filterTasks('soon')">Ближайшие (&lt; 14 дн)</button>
+  <button class="filter-btn" onclick="filterTasks('later')">Остальные</button>
+</div>
+
+<div class="container">
+
+  <!-- ============ ВНУТРЕННИЕ ЗАДАЧИ ============ -->
+  <div class="section-title"><span class="section-icon">👥</span> Внутренние задачи (команде)</div>
+
+  <!-- ДИМА ХЛОПОВ -->
+  <div class="person-group">
+    <div class="person-header">
+      <div class="avatar" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">Д</div>
+      <span class="person-name">Дима Хлопов</span>
+      <span class="person-count">3 задачи</span>
+    </div>
+
+    <div class="task-card priority-high" data-days="1" data-partner="sdek">
+      <div class="task-top">
+        <input type="checkbox" class="task-checkbox" data-key="2026-03-26-sdek-domain">
+        <div class="task-content">
+          <div class="task-title">Создать домен <span class="task-partner">СДЭК</span></div>
+          <div class="task-desc">Лендинг - нужен домен для запуска. Павел (СДЭК) в отпуске, но домен готовить уже пора.</div>
+          <div class="task-meta">
+            <span class="badge badge-overdue">ЗАВТРА 27.03</span>
+            <span class="badge badge-type">Лендинг</span>
+            <a class="tracker-link" href="https://tracker.yandex.ru/INS-2967" target="_blank">INS-2967</a>
+          </div>
+          <div class="msg-toggle" onclick="toggleMsg(this)">▶ Шаблон сообщения</div>
+          <div class="msg-box">
+            <div class="msg-text">Привет! По партнёру СДЭК - нужно создать домен для лендинга. Планируемый запуск 27.03, горит. Задача: https://tracker.yandex.ru/INS-2967</div>
+            <button class="copy-btn" onclick="copyMsg(this)">Копировать</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="task-card priority-high" data-days="4" data-partner="gibdd">
+      <div class="task-top">
+        <input type="checkbox" class="task-checkbox" data-key="2026-03-26-gibdd-domain">
+        <div class="task-content">
+          <div class="task-title">Создать домен <span class="task-partner">Штрафы ГИБДД</span></div>
+          <div class="task-desc">Виджет готов (ftr.insapp.ru), нужен домен для прод-запуска.</div>
+          <div class="task-meta">
+            <span class="badge badge-high">30.03 (4 дня)</span>
+            <span class="badge badge-type">Виджет</span>
+            <a class="tracker-link" href="https://tracker.yandex.ru/INS-2951" target="_blank">INS-2951</a>
+          </div>
+          <div class="msg-toggle" onclick="toggleMsg(this)">▶ Шаблон сообщения</div>
+          <div class="msg-box">
+            <div class="msg-text">Привет! По партнёру Штрафы ГИБДД - нужно создать домен. Виджет уже готов. Планируемый запуск 30.03. Задача: https://tracker.yandex.ru/INS-2951</div>
+            <button class="copy-btn" onclick="copyMsg(this)">Копировать</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="task-card priority-high" data-days="5" data-partner="polis812">
+      <div class="task-top">
+        <input type="checkbox" class="task-checkbox" data-key="2026-03-26-polis812-domain">
+        <div class="task-content">
+          <div class="task-title">Создать домен <span class="task-partner">Полис 812</span></div>
+          <div class="task-desc">Виджет - на стороне партнёра подготовительные работы. Домен нужно готовить параллельно.</div>
+          <div class="task-meta">
+            <span class="badge badge-high">31.03 (5 дней)</span>
+            <span class="badge badge-type">Виджет</span>
+            <a class="tracker-link" href="https://tracker.yandex.ru/INS-3019" target="_blank">INS-3019</a>
+          </div>
+          <div class="msg-toggle" onclick="toggleMsg(this)">▶ Шаблон сообщения</div>
+          <div class="msg-box">
+            <div class="msg-text">Привет! По партнёру Полис 812 - нужно создать домен. Планируемый запуск 31.03. Задача: https://tracker.yandex.ru/INS-3019</div>
+            <button class="copy-btn" onclick="copyMsg(this)">Копировать</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВАНЯ (фронт) -->
+  <div class="person-group">
+    <div class="person-header">
+      <div class="avatar" style="background: linear-gradient(135deg, #059669, #34d399);">В</div>
+      <span class="person-name">Ваня (фронт)</span>
+      <span class="person-count">2 задачи</span>
+    </div>
+
+    <div class="task-card priority-high" data-days="4" data-partner="nep">
+      <div class="task-top">
+        <input type="checkbox" class="task-checkbox" data-key="2026-03-26-nep-front">
+        <div class="task-content">
+          <div class="task-title">Вёрстка лендинга <span class="task-partner">НЭП</span></div>
+          <div class="task-desc">Агентский виджет работает (протестирован 20.03). Нужен лендос - за основу можно взять Hippo.</div>
+          <div class="task-meta">
+            <span class="badge badge-high">30.03 (4 дня)</span>
+            <span class="badge badge-type">Агентский</span>
+            <a class="tracker-link" href="https://tracker.yandex.ru/INS-2973" target="_blank">INS-2973</a>
+          </div>
+          <div class="msg-toggle" onclick="toggleMsg(this)">▶ Шаблон сообщения</div>
+          <div class="msg-box">
+            <div class="msg-text">Привет! По партнёру НЭП - нужна вёрстка лендинга (агентский). Виджет уже работает. За основу можно взять Hippo. Планируемый запуск 30.03. Задача: https://tracker.yandex.ru/INS-2973</div>
+            <button class="copy-btn" onclick="copyMsg(this)">Копировать</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="task-card priority-high" data-days="7" data-partner="rosstrah">
+      <div class="task-top">
+        <input type="checkbox" class="task-checkbox" data-key="2026-03-26-rosstrah-front">
+        <div class="task-content">
+          <div class="task-title">Вёрстка лендинга для агентов <span class="task-partner">Росстрах</span></div>
+          <div class="task-desc">Ждём готовность лендоса для агентов. Договор на стопе - ждём новую форму.</div>
+          <div class="task-meta">
+            <span class="badge badge-high">02.04 (7 дней)</span>
+            <span class="badge badge-type">Агентский</span>
+            <a class="tracker-link" href="https://tracker.yandex.ru/INS-2965" target="_blank">INS-2965</a>
+          </div>
+          <div class="msg-toggle" onclick="toggleMsg(this)">▶ Шаблон сообщения</div>
+          <div class="msg-box">
+            <div class="msg-text">Привет! По партнёру Росстрах - как идёт вёрстка лендоса для агентов? Планируемый запуск 02.04. Задача: https://tracker.yandex.ru/INS-2965</div>
+            <button class="copy-btn" onclick="copyMsg(this)">Копировать</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЛЕНА ГРАНИТ (ЭДО) -->
+  <div class="person-group">
+    <div class="person-header">
+      <div class="avatar" style="background: linear-gradient(135deg, #db2777, #f472b6);">Л</div>
+      <span class="person-name">Лена Гранит (ЭДО)</span>
+      <span class="person-count">1 задача</span>
+    </div>
+
+    <div class="task-card priority-high" data-days="4" data-partner="nep">
+      <div class="task-top">
+        <input type="checkbox" class="task-checkbox" data-key="2026-03-26-nep-edo">
+        <div class="task-content">
+          <div class="task-title">Отправить договор по ЭДО <span class="task-partner">НЭП</span></div>
+          <div class="task-desc">Договор согласован с правкой по НДС (18.03). Нужно отправить по ЭДО.</div>
+          <div class="task-meta">
+            <span class="badge badge-high">30.03 (4 дня)</span>
+            <span class="badge badge-contract">Договор</span>
+          </div>
+          <div class="msg-toggle" onclick="toggleMsg(this)">▶ Шаблон сообщения</div>
+          <div class="msg-box">
+            <div class="msg-text">Лена, привет! Нужно отправить договор по ЭДО для партнёра НЭП (ООО «ТЕХНОПРОДС», ИНН 7751361518). Договор согласован с правкой по НДС. Планируемый запуск 30.03.</div>
+            <button class="copy-btn" onclick="copyMsg(this)">Копировать</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИЛЬЯ (ApiKey) -->
+  <div class="person-group">
+    <div class="person-header">
+      <div class="avatar" style="background: linear-gradient(135deg, #ea580c, #fb923c);">И</div>
+      <span class="person-name">Илья (ApiKey)</span>
+      <span class="person-count">1 задача</span>
+    </div>
+
+    <div class="task-card priority-medium" data-days="11" data-partner="goodway">
+      <div class="task-top">
+        <input type="checkbox" class="task-checkbox" data-key="2026-03-26-goodway-apikey">
+        <div class="task-content">
+          <div class="task-title">Уточнить какие ключи использовать <span class="task-partner">Goodway</span></div>
+          <div class="task-desc">Оффлайн-партнёр. Нужно определить какие API-ключи использовать.</div>
+          <div class="task-meta">
+            <span class="badge badge-medium">06.04 (11 дней)</span>
+            <span class="badge badge-type">Оффлайн</span>
+            <a class="tracker-link" href="https://tracker.yandex.ru/INS-2781" target="_blank">INS-2781</a>
+          </div>
+          <div class="msg-toggle" onclick="toggleMsg(this)">▶ Шаблон сообщения</div>
+          <div class="msg-box">
+            <div class="msg-text">Привет! По партнёру Goodway (оффлайн) - нужно уточнить какие API-ключи использовать. Планируемый запуск 06.04. Задача: https://tracker.yandex.ru/INS-2781</div>
+            <button class="copy-btn" onclick="copyMsg(this)">Копировать</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ВНЕШНИЕ ЗАДАЧИ ============ -->
+  <div class="section-title"><span class="section-icon">🤝</span> Внешние задачи (партнёрам)</div>
+
+  <!-- СДЭК -->
+  <div class="task-card priority-high" data-days="1" data-partner="sdek">
+    <div class="task-top">
+      <input type="checkbox" class="task-checkbox" data-key="2026-03-26-sdek-ext">
+      <div class="task-content">
+        <div class="task-title">СДЭК</div>
+        <div class="task-desc">Утвердить сроки запуска + уточнить статус подписания договора</div>
+        <div class="task-meta">
+          <span class="badge badge-overdue">ЗАВТРА 27.03</span>
+          <span class="badge badge-contract">Договор: На подписании</span>
+          <span class="badge badge-type">Лендинг</span>
+        </div>
+        <div class="context">Контекст: Дизайн лендоса готов (Адриана 16.03). Павел (СДЭК) в отпуске. Реальный запуск сдвинется за апрель. M: "Уточнить сроки запуска!!!"</div>
+        <div class="msg-toggle" onclick="toggleMsg(this)">▶ Шаблон сообщения</div>
+        <div class="msg-box">
+          <div class="msg-text">Добрый день! Хотел уточнить по нашему проекту:
+1. Подскажите, определились ли со сроками запуска? С нашей стороны лендинг и дизайн готовы.
+2. Как продвигается подписание договора? Есть ли вопросы с вашей стороны?
+
+Будем рады ускорить процесс, если нужна помощь.</div>
+          <button class="copy-btn" onclick="copyMsg(this)">Копировать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МТС-Банк -->
+  <div class="task-card priority-high" data-days="4" data-partner="mts">
+    <div class="task-top">
+      <input type="checkbox" class="task-checkbox" data-key="2026-03-26-mts-ext">
+      <div class="task-content">
+        <div class="task-title">МТС-Банк</div>
+        <div class="task-desc">Подтвердить дату запуска 30-31 марта. Уточнить статус удаления строки "Рекомендуем выбирать не менее 3-х".</div>
+        <div class="task-meta">
+          <span class="badge badge-high">30.03 (4 дня)</span>
+          <span class="badge" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;">Договор подписан</span>
+          <span class="badge badge-type">Виджет</span>
+        </div>
+        <div class="context">Контекст: INS-3044 (бейджи) на тесте. Договор подписан 18.03. Плановый запуск 30-31 марта.</div>
+        <div class="msg-toggle" onclick="toggleMsg(this)">▶ Шаблон сообщения</div>
+        <div class="msg-box">
+          <div class="msg-text">Добрый день! Подтверждаем готовность к запуску 30-31 марта. Хотел уточнить:
+1. Как проходит тестирование на вашей стороне?
+2. Вопрос по строке "Рекомендуем выбирать не менее 3-х" - подскажите, решён ли вопрос с удалением?
+
+Если нужна помощь с тестированием - готовы подключиться.</div>
+          <button class="copy-btn" onclick="copyMsg(this)">Копировать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Штрафы ГИБДД -->
+  <div class="task-card priority-high" data-days="4" data-partner="gibdd">
+    <div class="task-top">
+      <input type="checkbox" class="task-checkbox" data-key="2026-03-26-gibdd-ext">
+      <div class="task-content">
+        <div class="task-title">Штрафы ГИБДД</div>
+        <div class="task-desc">Утвердить дизайн карточек МФО + уточнить подписание договора</div>
+        <div class="task-meta">
+          <span class="badge badge-high">30.03 (4 дня)</span>
+          <span class="badge badge-contract">Договор: На подписании</span>
+          <span class="badge badge-type">Виджет</span>
+        </div>
+        <div class="context">Контекст: виджет готов (ftr.insapp.ru). Алмаз должен ответить по макетам карточек МФО и договору.</div>
+        <div class="msg-toggle" onclick="toggleMsg(this)">▶ Шаблон сообщения</div>
+        <div class="msg-box">
+          <div class="msg-text">Добрый день, Алмаз! Хотел уточнить по двум вопросам:
+1. Дизайн карточек МФО - есть ли обратная связь? Готовы внести правки.
+2. Договор - как продвигается подписание?
+
+Виджет с нашей стороны готов, ждём согласования для запуска.</div>
+          <button class="copy-btn" onclick="copyMsg(this)">Копировать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- НЭП -->
+  <div class="task-card priority-high" data-days="4" data-partner="nep">
+    <div class="task-top">
+      <input type="checkbox" class="task-checkbox" data-key="2026-03-26-nep-ext">
+      <div class="task-content">
+        <div class="task-title">НЭП</div>
+        <div class="task-desc">Утвердить дизайн продукта + договор отправляется по ЭДО</div>
+        <div class="task-meta">
+          <span class="badge badge-high">30.03 (4 дня)</span>
+          <span class="badge badge-contract">Договор: На подписании</span>
+          <span class="badge badge-type">Агентский</span>
+        </div>
+        <div class="context">Контекст: Агентский виджет работает (тест 20.03). Договор согласован с правкой по НДС, отправить по ЭДО. Можно делать лендос.</div>
+        <div class="msg-toggle" onclick="toggleMsg(this)">▶ Шаблон сообщения</div>
+        <div class="msg-box">
+          <div class="msg-text">Добрый день! По нашему проекту:
+1. Агентский виджет готов и протестирован. Хотим согласовать дизайн продукта - удобно ли вам посмотреть на этой неделе?
+2. Договор с правкой по НДС направляем по ЭДО.
+
+Планируем запуск на 30 марта.</div>
+          <button class="copy-btn" onclick="copyMsg(this)">Копировать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Полис 812 -->
+  <div class="task-card priority-high" data-days="5" data-partner="polis812">
+    <div class="task-top">
+      <input type="checkbox" class="task-checkbox" data-key="2026-03-26-polis812-ext">
+      <div class="task-content">
+        <div class="task-title">Полис 812</div>
+        <div class="task-desc">Уточнить статус подготовки на их стороне + подписание договора</div>
+        <div class="task-meta">
+          <span class="badge badge-high">31.03 (5 дней)</span>
+          <span class="badge badge-contract">Договор: На подписании</span>
+          <span class="badge badge-type">Виджет</span>
+        </div>
+        <div class="context">Контекст: На их стороне подготовительные работы. Нужна таска! Понимание по срокам после середины марта.</div>
+        <div class="msg-toggle" onclick="toggleMsg(this)">▶ Шаблон сообщения</div>
+        <div class="msg-box">
+          <div class="msg-text">Добрый день! Хотел уточнить статус подготовки к запуску с вашей стороны:
+1. Как продвигаются подготовительные работы?
+2. Определились ли со сроками старта?
+3. Как обстоят дела с подписанием договора?
+
+С нашей стороны готовы двигаться. Планируемая дата - 31 марта.</div>
+          <button class="copy-btn" onclick="copyMsg(this)">Копировать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Росстрах -->
+  <div class="task-card priority-high" data-days="7" data-partner="rosstrah">
+    <div class="task-top">
+      <input type="checkbox" class="task-checkbox" data-key="2026-03-26-rosstrah-ext">
+      <div class="task-content">
+        <div class="task-title">Росстрах</div>
+        <div class="task-desc">Уточнить сроки запуска. Договор на стопе - ждём новую форму.</div>
+        <div class="task-meta">
+          <span class="badge badge-high">02.04 (7 дней)</span>
+          <span class="badge badge-contract">Договор: На подписании (стоп)</span>
+          <span class="badge badge-type">Агентский</span>
+        </div>
+        <div class="context">Контекст: Ждём лендос для агентов. Договор на стопе - нужна новая форма. M: "Уточнить сроки запуска!!!"</div>
+        <div class="msg-toggle" onclick="toggleMsg(this)">▶ Шаблон сообщения</div>
+        <div class="msg-box">
+          <div class="msg-text">Добрый день! Хотел уточнить по срокам запуска:
+1. Определились ли с датой старта?
+2. По договору - мы готовим новую форму. Как только будет готова, направим на согласование.
+
+Лендинг для агентов в работе с нашей стороны.</div>
+          <button class="copy-btn" onclick="copyMsg(this)">Копировать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Goodway -->
+  <div class="task-card priority-medium" data-days="11" data-partner="goodway">
+    <div class="task-top">
+      <input type="checkbox" class="task-checkbox" data-key="2026-03-26-goodway-ext">
+      <div class="task-content">
+        <div class="task-title">Goodway</div>
+        <div class="task-desc">Уточнить статус подписания договора</div>
+        <div class="task-meta">
+          <span class="badge badge-medium">06.04 (11 дней)</span>
+          <span class="badge badge-contract">Договор: На подписании</span>
+          <span class="badge badge-type">Оффлайн</span>
+        </div>
+        <div class="msg-toggle" onclick="toggleMsg(this)">▶ Шаблон сообщения</div>
+        <div class="msg-box">
+          <div class="msg-text">Добрый день! Подскажите, как продвигается подписание договора? Планируемый запуск - 6 апреля. Есть ли вопросы с вашей стороны?</div>
+          <button class="copy-btn" onclick="copyMsg(this)">Копировать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Таксимания -->
+  <div class="task-card priority-medium" data-days="11" data-partner="taximania">
+    <div class="task-top">
+      <input type="checkbox" class="task-checkbox" data-key="2026-03-26-taximania-ext">
+      <div class="task-content">
+        <div class="task-title">Таксимания</div>
+        <div class="task-desc">Уточнить статус подписания договора + текущий статус</div>
+        <div class="task-meta">
+          <span class="badge badge-medium">06.04 (11 дней)</span>
+          <span class="badge badge-contract">Договор: На подписании</span>
+          <span class="badge badge-type">Оффлайн</span>
+        </div>
+        <div class="msg-toggle" onclick="toggleMsg(this)">▶ Шаблон сообщения</div>
+        <div class="msg-box">
+          <div class="msg-text">Добрый день! Хотел уточнить текущий статус по нашему проекту:
+1. Как продвигается подписание договора?
+2. Есть ли обновления с вашей стороны?
+
+Планируемый запуск - 6 апреля.</div>
+          <button class="copy-btn" onclick="copyMsg(this)">Копировать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Охвати бизнес -->
+  <div class="task-card priority-low" data-days="15" data-partner="ohvati">
+    <div class="task-top">
+      <input type="checkbox" class="task-checkbox" data-key="2026-03-26-ohvati-ext">
+      <div class="task-content">
+        <div class="task-title">Охвати бизнес</div>
+        <div class="task-desc">Нет договора - запросить реквизиты. Нужна задача на виджет.</div>
+        <div class="task-meta">
+          <span class="badge badge-low">10.04 (15 дней)</span>
+          <span class="badge badge-contract">Нет договора</span>
+          <span class="badge badge-type">Виджет</span>
+        </div>
+        <div class="context">Контекст: Нужна задача на виджет. Юр. лицо - ООО «ТЕХНОПРОДС» (то же что НЭП).</div>
+        <div class="msg-toggle" onclick="toggleMsg(this)">▶ Шаблон сообщения</div>
+        <div class="msg-box">
+          <div class="msg-text">Добрый день! Для подготовки договора и запуска виджета нам потребуются реквизиты вашей компании. Подскажите, можете направить? Планируемый запуск - 10 апреля.</div>
+          <button class="copy-btn" onclick="copyMsg(this)">Копировать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Левобережный -->
+  <div class="task-card priority-medium" data-days="30" data-partner="levoberezh">
+    <div class="task-top">
+      <input type="checkbox" class="task-checkbox" data-key="2026-03-26-levoberezh-ext">
+      <div class="task-content">
+        <div class="task-title">Левобережный</div>
+        <div class="task-desc">Запросить ОС после внутренней встречи. Нет договора, нет даты.</div>
+        <div class="task-meta">
+          <span class="badge badge-medium">Нет даты</span>
+          <span class="badge badge-contract">Нет договора</span>
+          <span class="badge badge-type">Лендинг</span>
+        </div>
+        <div class="context">Контекст: До 06.03 у них внутренняя встреча с руководителем, должна вернуться с ОС по дате старта. Давно просрочено - пингануть!</div>
+        <div class="msg-toggle" onclick="toggleMsg(this)">▶ Шаблон сообщения</div>
+        <div class="msg-box">
+          <div class="msg-text">Добрый день! Хотел уточнить - состоялась ли внутренняя встреча по нашему проекту? Есть ли решение по дате старта и формату реализации? Готовы подключиться и помочь с запуском.</div>
+          <button class="copy-btn" onclick="copyMsg(this)">Копировать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Подели -->
+  <div class="task-card priority-medium" data-days="30" data-partner="podeli">
+    <div class="task-top">
+      <input type="checkbox" class="task-checkbox" data-key="2026-03-26-podeli-ext">
+      <div class="task-content">
+        <div class="task-title">Подели</div>
+        <div class="task-desc">Пингануть Николая - ждём ОС от продакта</div>
+        <div class="task-meta">
+          <span class="badge badge-medium">Нет даты</span>
+          <span class="badge badge-contract">Нет договора</span>
+        </div>
+        <div class="context">Контекст: Жду от их продакта ОС, если до пт не придёт - пингануть Николая.</div>
+        <div class="msg-toggle" onclick="toggleMsg(this)">▶ Шаблон сообщения</div>
+        <div class="msg-box">
+          <div class="msg-text">Добрый день, Николай! Хотел уточнить - есть ли обратная связь от продакта по нашему проекту? Готовы двигаться дальше, как только получим ОС.</div>
+          <button class="copy-btn" onclick="copyMsg(this)">Копировать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ НЕ ТРЕБУЮТ ДЕЙСТВИЙ ============ -->
+  <div class="collapsed-section">
+    <div class="collapsed-header" onclick="toggleCollapsed(this)">
+      <span class="arrow">▶</span>
+      <span style="font-weight:600;">Не требуют действий (1)</span>
+      <span style="font-size:12px;color:#9ca3af;">Запущенные партнёры</span>
+    </div>
+    <div class="collapsed-body">
+      <div class="task-card" style="border-left-color:#22c55e; opacity:0.6;">
+        <div class="task-top">
+          <div class="task-content">
+            <div class="task-title">Hippo <span class="badge" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;">Запущен</span></div>
+            <div class="task-desc">Done / Согласовано / Подписан. Запущен 06.03.2026. Лендинг, КВ 90%.</div>
+            <div class="context">Примечание: Нужно переподписать договор (сейчас агентский).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <button class="reset-btn" onclick="resetAll()">Сбросить все чекбоксы</button>
+  </div>
+
+</div>
+
+<script>
+// Restore checkboxes from localStorage
+document.querySelectorAll('.task-checkbox').forEach(cb => {
+  const key = cb.dataset.key;
+  if (localStorage.getItem(key) === 'true') {
+    cb.checked = true;
+    cb.closest('.task-card').classList.add('done');
+  }
+  cb.addEventListener('change', function() {
+    localStorage.setItem(key, this.checked);
+    this.closest('.task-card').classList.toggle('done', this.checked);
+    updateCounters();
+  });
+});
+
+function toggleMsg(el) {
+  const box = el.nextElementSibling;
+  const isOpen = box.classList.contains('open');
+  box.classList.toggle('open');
+  el.textContent = isOpen ? '▶ Шаблон сообщения' : '▼ Шаблон сообщения';
+}
+
+function copyMsg(btn) {
+  const text = btn.previousElementSibling.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Скопировано ✓';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Копировать';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+function toggleCollapsed(header) {
+  header.classList.toggle('open');
+  header.nextElementSibling.classList.toggle('open');
+}
+
+function filterTasks(mode) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+
+  document.querySelectorAll('.task-card[data-days]').forEach(card => {
+    const days = parseInt(card.dataset.days);
+    let show = true;
+    if (mode === 'hot') show = days <= 7;
+    else if (mode === 'soon') show = days <= 14;
+    else if (mode === 'later') show = days > 14;
+    card.style.display = show ? '' : 'none';
+  });
+
+  // Show/hide person groups if all their tasks are hidden
+  document.querySelectorAll('.person-group').forEach(group => {
+    const visibleTasks = group.querySelectorAll('.task-card[data-days]:not([style*="display: none"])');
+    group.style.display = visibleTasks.length > 0 ? '' : 'none';
+  });
+}
+
+function resetAll() {
+  if (!confirm('Сбросить все чекбоксы?')) return;
+  document.querySelectorAll('.task-checkbox').forEach(cb => {
+    cb.checked = false;
+    localStorage.removeItem(cb.dataset.key);
+    cb.closest('.task-card').classList.remove('done');
+  });
+  updateCounters();
+}
+
+function updateCounters() {
+  const total = document.querySelectorAll('.task-checkbox').length;
+  const done = document.querySelectorAll('.task-checkbox:checked').length;
+  // Could update header stats here if needed
+}
+</script>
+</body>
+</html>
